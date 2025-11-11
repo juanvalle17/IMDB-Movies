@@ -5,8 +5,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.AnimationVector4D
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.TwoWayConverter
+import androidx.compose.animation.core.animateValue
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -90,10 +93,16 @@ class LoginActivity : ComponentActivity() {
 
                 // Fondo animado oscuro
                 val transition = rememberInfiniteTransition(label = "bg")
+                val colorConverter = remember {
+                    TwoWayConverter<Color, AnimationVector4D>(
+                        convertToVector = { color -> AnimationVector4D(color.red, color.green, color.blue, color.alpha) },
+                        convertFromVector = { vector -> Color(vector.v1, vector.v2, vector.v3, vector.v4) }
+                    )
+                }
                 val c1 by transition.animateValue(
                     initialValue = Color(0xFF3A1F2B),
                     targetValue = Color(0xFF512836),
-                    typeConverter = Color.VectorConverter,
+                    typeConverter = colorConverter,
                     animationSpec = infiniteRepeatable(
                         animation = tween(6000, easing = LinearEasing),
                         repeatMode = RepeatMode.Reverse
@@ -103,7 +112,7 @@ class LoginActivity : ComponentActivity() {
                 val c2 by transition.animateValue(
                     initialValue = Color(0xFF6A3642),
                     targetValue = Color(0xFF532C36),
-                    typeConverter = Color.VectorConverter,
+                    typeConverter = colorConverter,
                     animationSpec = infiniteRepeatable(
                         animation = tween(6000, easing = LinearEasing),
                         repeatMode = RepeatMode.Reverse

@@ -4,13 +4,15 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.AnimationVector4D
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.TwoWayConverter
 import androidx.compose.animation.core.animateValue
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
@@ -26,11 +28,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
@@ -39,26 +41,25 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.input.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -96,10 +97,16 @@ class RegisterActivity : ComponentActivity() {
 
                 // Fondo animado oscuro
                 val transition = rememberInfiniteTransition(label = "bg")
+                val colorConverter = remember {
+                    TwoWayConverter<Color, AnimationVector4D>(
+                        convertToVector = { color -> AnimationVector4D(color.red, color.green, color.blue, color.alpha) },
+                        convertFromVector = { vector -> Color(vector.v1, vector.v2, vector.v3, vector.v4) }
+                    )
+                }
                 val c1 by transition.animateValue(
                     initialValue = Color(0xFF3A1F2B),
                     targetValue = Color(0xFF512836),
-                    typeConverter = Color.VectorConverter,
+                    typeConverter = colorConverter,
                     animationSpec = infiniteRepeatable(
                         animation = tween(6000, easing = LinearEasing),
                         repeatMode = RepeatMode.Reverse
@@ -109,7 +116,7 @@ class RegisterActivity : ComponentActivity() {
                 val c2 by transition.animateValue(
                     initialValue = Color(0xFF6A3642),
                     targetValue = Color(0xFF532C36),
-                    typeConverter = Color.VectorConverter,
+                    typeConverter = colorConverter,
                     animationSpec = infiniteRepeatable(
                         animation = tween(6000, easing = LinearEasing),
                         repeatMode = RepeatMode.Reverse
