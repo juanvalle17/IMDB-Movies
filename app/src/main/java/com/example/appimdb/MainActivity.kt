@@ -6,6 +6,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import android.util.Log
+import android.widget.Button
+import android.content.Intent
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -22,6 +24,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: MovieAdapter
     private lateinit var searchInput: EditText
+    private lateinit var logoutButton: Button
     private var movieList = listOf<Movie>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,6 +33,7 @@ class MainActivity : AppCompatActivity() {
 
         recyclerView = findViewById(R.id.recyclerMovies)
         searchInput = findViewById(R.id.searchInput)
+        logoutButton = findViewById(R.id.btnLogout)
         adapter = MovieAdapter(emptyList())
 
         recyclerView.layoutManager = LinearLayoutManager(this)
@@ -43,6 +47,14 @@ class MainActivity : AppCompatActivity() {
                 it.title.contains(text.toString(), ignoreCase = true)
             }
             adapter.updateList(filtered)
+        }
+
+        // Logout: limpia sesión y vuelve a Login
+        logoutButton.setOnClickListener {
+            val session = com.example.appimdb.auth.SessionManager(this)
+            session.clearSession()
+            startActivity(Intent(this, com.example.appimdb.auth.LoginActivity::class.java))
+            finish()
         }
     }
 
