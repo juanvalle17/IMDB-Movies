@@ -1,12 +1,7 @@
 pluginManagement {
     repositories {
-        google {
-            content {
-                includeGroupByRegex("com\\.android.*")
-                includeGroupByRegex("com\\.google.*")
-                includeGroupByRegex("androidx.*")
-            }
-        }
+        // Se eliminan los filtros para que Gradle pueda buscar en todos los repositorios
+        google()
         mavenCentral()
         gradlePluginPortal()
     }
@@ -21,4 +16,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "AppIMDB"
 include(":app")
- 

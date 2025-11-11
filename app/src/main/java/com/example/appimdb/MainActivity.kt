@@ -1,52 +1,77 @@
 package com.example.appimdb
 
+import android.content.Intent
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
+import android.view.Menu
+import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import android.util.Log
-import android.widget.Button
-import android.content.Intent
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
-import com.example.appimdb.models.Movie
-import com.example.appimdb.api.RetroFitClient
-import com.example.appimdb.adapter.MovieAdapter
-import android.widget.EditText
-import androidx.core.widget.addTextChangedListener
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import com.example.appimdb.R
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var recyclerView: RecyclerView
+    private lateinit var binding: ActivityMainBinding
     private lateinit var adapter: MovieAdapter
     private lateinit var searchInput: EditText
-    private lateinit var logoutButton: Button
     private var movieList = listOf<Movie>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         recyclerView = findViewById(R.id.recyclerMovies)
         searchInput = findViewById(R.id.searchInput)
-        logoutButton = findViewById(R.id.btnLogout)
         adapter = MovieAdapter(emptyList())
-
-        recyclerView.layoutManager = LinearLayoutManager(this)
-        recyclerView.adapter = adapter
+        binding.recyclerMovies.layoutManager = LinearLayoutManager(this)
+        binding.recyclerMovies.adapter = adapter
 
         loadMovies()
+    }
 
-        // Filtrado en tiempo real
-        searchInput.addTextChangedListener { text ->
-            val filtered = movieList.filter {
-                it.title.contains(text.toString(), ignoreCase = true)
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.search_menu, menu)
+        val searchItem = menu.findItem(R.id.action_search)
+        val searchView = searchItem.actionView as SearchView
+
+        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean = false
+
+            override fun onQueryTextChange(newText: String?): Boolean {
+                val filtered = movieList.filter {
+                    it.title.contains(newText.orEmpty(), ignoreCase = true)
+                }
+                adapter.updateList(filtered)
+                return true
             }
-            adapter.updateList(filtered)
+        })
+
+        return super.onCreateOptionsMenu(menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.action_toggle_view -> {
+                adapter.isGridView = !adapter.isGridView
+                if (adapter.isGridView) {
+                    binding.recyclerMovies.layoutManager = GridLayoutManager(this, 2)
+                    item.icon = getDrawable(android.R.drawable.ic_menu_agenda)
+                } else {
+                    binding.recyclerMovies.layoutManager = LinearLayoutManager(this)
+                    item.icon = getDrawable(android.R.drawable.ic_menu_gallery)
+                }
+                adapter.notifyItemRangeChanged(0, adapter.itemCount)
+                true
+            }
+            R.id.action_favorites -> {
+                val intent = Intent(this, FavoritesActivity::class.java)
+                startActivity(intent)
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
         }
 
         // Logout: limpia sesión y vuelve a Login
@@ -61,8 +86,8 @@ class MainActivity : AppCompatActivity() {
     private fun loadMovies() {
         RetroFitClient.instance.getTopMovies().enqueue(object : Callback<List<Movie>> {
             override fun onResponse(call: Call<List<Movie>>, response: Response<List<Movie>>) {
-                if (response.isSuccessful && response.body() != null) {
-                    movieList = response.body()!!
+                if (response.isSuccessful) {
+                    movieList = response.body() ?: emptyList()
                     adapter.updateList(movieList)
                 }
             }
