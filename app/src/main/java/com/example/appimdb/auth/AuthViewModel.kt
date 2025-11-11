@@ -26,7 +26,7 @@ class AuthViewModel(
             password.length < 6 -> _loginState.value = ResultState.Error("La contraseña debe tener al menos 6 caracteres")
             repo.login(username, password) -> {
                 val token = UUID.randomUUID().toString()
-                session.saveToken(token)
+                session.saveAuthToken(token)
                 _loginState.value = ResultState.Success(token)
             }
             else -> _loginState.value = ResultState.Error("Credenciales inválidas")
