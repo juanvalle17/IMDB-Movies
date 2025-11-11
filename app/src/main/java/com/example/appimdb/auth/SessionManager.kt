@@ -17,10 +17,13 @@ class SessionManager(context: Context) {
         EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
     )
 
-    fun saveToken(token: String) =
-        prefs.edit().putString("token", token).putBoolean("logged_in", true).apply()
+    fun saveSession(username: String) {
+        prefs.edit().putString("username", username).apply()
+    }
 
-    fun isLoggedIn(): Boolean = prefs.getBoolean("logged_in", false)
+    fun getSession(): String? = prefs.getString("username", null)
 
-    fun clearSession() = prefs.edit().clear().apply()
+    fun clearSession() {
+        prefs.edit().remove("username").apply()
+    }
 }
